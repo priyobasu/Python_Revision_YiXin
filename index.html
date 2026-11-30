@@ -1,1195 +1,1242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Python Revision Quiz</title>
-    <!-- Pixel Header Font & Handwritten Note Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-blue: #E0F2FE;        /* Soft Sky Blue */
-            --blue-accent: #BAE6FD;    /* Light Blue Card Accent */
-            --blue-dark: #0284C7;      /* Primary Accent Blue */
-            --border-dark: #0F172A;    /* Deep Slate Border */
-            --color-correct: #4ADE80;  /* Response Green */
-            --color-wrong: #F87171;    /* Response Red */
-            --text-main: #0F172A;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python & Pygame Zero Quest 🎮 - 30 Questions</title>
+  <!-- Load Google Fonts & Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fira+Code:wght@500;600&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            user-select: none;
-        }
+    body {
+      font-family: 'Fredoka', cursive, sans-serif;
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 50%, #facc15 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-        body {
-            background-color: var(--bg-blue);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            overflow-x: hidden;
-            position: relative;
-        }
+    /* Falling Arcade/Jigsaw Canvas */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-        /* --- BACKGROUND CANVAS: FLOATING CANDY SPIRALS --- */
-        #spiralCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
+    .app-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 840px;
+    }
 
-        /* --- MAIN QUIZ CARD --- */
-        .quiz-card {
-            width: 100%;
-            max-width: 900px;
-            background: #FFFFFF;
-            border: 4px solid var(--border-dark);
-            border-radius: 20px;
-            box-shadow: 8px 8px 0px var(--border-dark);
-            overflow: hidden;
-            position: relative;
-            z-index: 10;
-        }
+    /* Quiz Card */
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 4px solid #f59e0b;
+      transition: all 0.3s ease;
+    }
 
-        .hud-topbar {
-            background: var(--blue-accent);
-            border-bottom: 4px solid var(--border-dark);
-            padding: 14px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .badge {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 2px solid #f59e0b;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-        .hud-badge {
-            background: #FFFFFF;
-            border: 2px solid var(--border-dark);
-            padding: 8px 16px;
-            border-radius: 10px;
-            font-weight: bold;
-            box-shadow: 3px 3px 0px var(--border-dark);
-            font-size: 14px;
-        }
+    .timer-badge {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #ef4444;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+    }
 
-        .game-view {
-            display: none;
-            padding: 26px 30px;
-        }
+    .progress-bar-bg {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 2px solid #cbd5e1;
+    }
 
-        .game-view.active {
-            display: block;
-        }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
 
-        /* --- COVER SCREEN --- */
-        .home-layout {
-            text-align: center;
-            padding: 60px 20px;
-        }
+    /* Code Box */
+    .code-box {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Fira Code', monospace;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      border-left: 6px solid #3b82f6;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+      white-space: pre;
+    }
 
-        .main-heading {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 32px;
-            color: var(--text-main);
-            margin-bottom: 36px;
-            line-height: 1.4;
-            text-shadow: 4px 4px 0px #7DD3FC;
-        }
+    /* Option Item Card */
+    .option-item {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
 
-        .btn-gameplay {
-            background: #38BDF8;
-            color: #0F172A;
-            border: 3px solid var(--border-dark);
-            padding: 14px 42px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 14px;
-            cursor: pointer;
-            box-shadow: 4px 4px 0px var(--border-dark);
-            transition: transform 0.1s, box-shadow 0.1s, background-color 0.1s;
-        }
+    .option-btn {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-size: 1.02rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      color: #334155;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      outline: none;
+      user-select: none;
+      width: 100%;
+    }
 
-        .btn-gameplay:hover {
-            background: #0284C7;
-            color: #FFFFFF;
-        }
+    .option-btn.code-option {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
 
-        .btn-gameplay:active {
-            transform: translate(2px, 2px);
-            box-shadow: 2px 2px 0px var(--border-dark);
-        }
+    .option-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #f59e0b;
+      transform: translateY(-2px);
+    }
 
-        /* --- ARENA SUBBAR & TIMER --- */
-        .arena-subbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
+    .option-btn.selected {
+      background: #fef9c3 !important;
+      border-color: #eab308 !important;
+      color: #854d0e !important;
+      font-weight: 600;
+    }
 
-        .progress-timer-bar {
-            width: 220px;
-            background: #FFFFFF;
-            border: 2px solid var(--border-dark);
-            border-radius: 10px;
-            height: 22px;
-            overflow: hidden;
-            box-shadow: 2px 2px 0px var(--border-dark);
-            display: flex;
-            align-items: center;
-            position: relative;
-        }
+    .option-btn.correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+      color: #15803d !important;
+      font-weight: 600;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
 
-        .timer-progress-fill {
-            width: 100%;
-            height: 100%;
-            background: #38BDF8;
-            transition: width 0.1s linear;
-        }
+    .option-btn.incorrect {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      color: #b91c1c !important;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
 
-        .timer-text-overlay {
-            position: absolute;
-            width: 100%;
-            text-align: center;
-            font-size: 11px;
-            font-weight: 700;
-            color: #0F172A;
-        }
+    .option-btn.missed {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+      font-weight: 600;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
 
-        .level-headline {
-            font-weight: bold;
-            font-size: 13px;
-            color: #0369A1;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+    .option-btn:disabled {
+      cursor: default;
+    }
 
-        /* --- QUESTION PROMPT FRAME --- */
-        .problem-description-card {
-            background-color: #F0F9FF;
-            border: 3px solid var(--border-dark);
-            border-radius: 14px;
-            padding: 18px 20px;
-            margin-bottom: 16px;
-            box-shadow: 4px 4px 0px var(--border-dark);
-        }
+    /* Explanation Box Directly Under Button */
+    .btn-explanation {
+      display: none;
+      padding: 12px 16px;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      animation: fadeIn 0.25s ease-in-out;
+    }
 
-        .problem-prompt-text {
-            font-size: 15px;
-            font-weight: 600;
-            line-height: 1.5;
-        }
+    .btn-explanation.correct-exp {
+      background: #f0fdf4;
+      border: 3px solid #22c55e;
+      border-top: none;
+      color: #14532d;
+    }
 
-        .python-syntax-box {
-            background: #0F172A;
-            border: 2px solid var(--border-dark);
-            border-radius: 10px;
-            padding: 14px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13px;
-            color: #BAE6FD;
-            white-space: pre-wrap;
-            overflow-x: auto;
-            margin-top: 12px;
-            line-height: 1.45;
-        }
+    .btn-explanation.incorrect-exp {
+      background: #fef2f2;
+      border: 3px solid #ef4444;
+      border-top: none;
+      color: #7f1d1d;
+    }
 
-        /* --- 2x2 SELECTION GRID --- */
-        .choices-stack-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-bottom: 16px;
-        }
+    .btn-explanation.missed-exp {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-top: none;
+      color: #78350f;
+    }
 
-        .choice-item-btn {
-            background: #FFFFFF;
-            border: 2px solid var(--border-dark);
-            border-radius: 12px;
-            padding: 12px 14px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-main);
-            cursor: pointer;
-            text-align: left;
-            box-shadow: 3px 3px 0px var(--border-dark);
-            transition: transform 0.05s, box-shadow 0.05s;
-            white-space: pre-wrap;
-            font-family: 'Courier New', Courier, monospace;
-            min-height: 70px;
-            display: flex;
-            align-items: center;
-        }
+    /* Handwritten Note Styling */
+    .handwritten-note {
+      background: #fffde7;
+      background-image: linear-gradient(#e1f5fe 1px, transparent 1px);
+      background-size: 100% 28px;
+      border: 2px solid #fbc02d;
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin: 24px 0;
+      text-align: left;
+      box-shadow: 4px 8px 20px rgba(0, 0, 0, 0.08), -2px -2px 0px #fff;
+      transform: rotate(-1deg);
+      position: relative;
+    }
 
-        .choice-item-btn:hover {
-            background: #E0F2FE;
-            transform: translate(-1px, -1px);
-            box-shadow: 4px 4px 0px var(--border-dark);
-        }
+    .handwritten-note::before {
+      content: '📌';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.8rem;
+    }
 
-        .choice-item-btn.flash-green { 
-            background-color: var(--color-correct) !important; 
-            font-weight: bold; 
-            color: #064E3B;
-        }
+    .note-content {
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      color: #1a237e;
+      line-height: 1.45;
+    }
 
-        .choice-item-btn.flash-red { 
-            background-color: var(--color-wrong) !important; 
-            font-weight: bold; 
-            color: #7F1D1D;
-        }
+    .btn-action {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 50px;
+      font-size: 1.15rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-        /* --- EXPLANATION DRAWER --- */
-        .explanation-review-box {
-            display: none;
-            background: #F0FDF4;
-            border: 2px solid var(--border-dark);
-            border-radius: 12px;
-            padding: 14px 18px;
-            margin-bottom: 16px;
-            box-shadow: 3px 3px 0px var(--border-dark);
-        }
+    .btn-action:hover {
+      transform: scale(1.04);
+      background: linear-gradient(135deg, #d97706, #b45309);
+    }
 
-        .explanation-label-tag {
-            font-weight: bold;
-            color: #166534;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
+    .btn-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
 
-        .explanation-body-text {
-            font-size: 13px;
-            line-height: 1.45;
-            color: #1F2937;
-        }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .footer-action-row {
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        /* --- REPORT CARD & HANDWRITTEN NOTE --- */
-        .score-metrics-card {
-            background: #F0F9FF;
-            border: 3px solid var(--border-dark);
-            border-radius: 14px;
-            padding: 18px;
-            max-width: 580px;
-            margin: 0 auto 20px auto;
-            text-align: left;
-            box-shadow: 4px 4px 0px var(--border-dark);
-        }
-
-        .score-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 13px;
-            border-bottom: 2px dashed #93C5FD;
-            padding-bottom: 5px;
-        }
-
-        .handwritten-note-card {
-            background: #FEF9C3;
-            border: 3px solid #854D0E;
-            border-radius: 14px;
-            padding: 20px 24px;
-            max-width: 620px;
-            margin: 0 auto 24px auto;
-            text-align: left;
-            box-shadow: 5px 5px 0px #854D0E;
-            position: relative;
-        }
-
-        .handwritten-title {
-            font-family: 'Caveat', cursive;
-            font-size: 26px;
-            color: #713F12;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-
-        .handwritten-body {
-            font-family: 'Caveat', cursive;
-            font-size: 21px;
-            line-height: 1.35;
-            color: #451A03;
-        }
-
-        .handwritten-signature {
-            font-family: 'Caveat', cursive;
-            font-size: 24px;
-            text-align: right;
-            color: #713F12;
-            font-weight: 700;
-            margin-top: 8px;
-        }
-
-        /* --- DETAILED REVIEW TABS --- */
-        .review-section {
-            margin-top: 24px;
-            border-top: 3px solid var(--border-dark);
-            padding-top: 20px;
-            text-align: left;
-        }
-
-        .review-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-            justify-content: center;
-        }
-
-        .tab-btn {
-            background: #FFFFFF;
-            border: 2px solid var(--border-dark);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 2px 2px 0px var(--border-dark);
-        }
-
-        .tab-btn.active {
-            background: #0284C7;
-            color: #FFFFFF;
-        }
-
-        .review-item {
-            background: #FFFFFF;
-            border: 2px solid var(--border-dark);
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            font-size: 13px;
-            box-shadow: 2px 2px 0px var(--border-dark);
-        }
-
-        .review-item.correct {
-            border-left: 8px solid var(--color-correct);
-        }
-
-        .review-item.wrong {
-            border-left: 8px solid var(--color-wrong);
-        }
-
-        @media (max-width: 640px) {
-            .choices-stack-grid {
-                grid-template-columns: 1fr;
-            }
-            .main-heading {
-                font-size: 22px;
-            }
-        }
-    </style>
+    @media (max-width: 640px) {
+      .card { padding: 20px; }
+      .note-content { font-size: 1.4rem; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- ANIMATED FLOATING SPIRALS CANVAS -->
-    <canvas id="spiralCanvas"></canvas>
+  <!-- Background Canvas -->
+  <canvas id="bgCanvas"></canvas>
 
-    <div class="quiz-card">
-        <!-- TOP HUD -->
-        <div class="hud-topbar">
-            <div id="hud-index-tracker" class="hud-badge">Question 1/30</div>
-            <div id="hud-score-tracker" class="hud-badge">⭐ Score: 0</div>
+  <div class="app-container">
+    <div class="card" id="quizCard">
+
+      <!-- Home Landing Page -->
+      <div class="text-center py-8" id="homeScreen">
+        <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 mb-8">Python Revision</h1>
+        <button class="btn-action text-xl px-12 py-4" onclick="startQuiz()">
+          🚀 Start Quiz
+        </button>
+      </div>
+
+      <!-- Quiz Header -->
+      <div class="quiz-header flex justify-between items-center mb-5 flex-wrap gap-3" id="quizHeader" style="display: none;">
+        <span class="badge" id="sectionBadge">Section 1: Concepts</span>
+        <span class="badge" id="qCounter">Q 1 / 30</span>
+        <span class="badge timer-badge" id="timerBadge">⏱️ 50s</span>
+        <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-4 py-1.5 rounded-full text-sm font-semibold transition" onclick="showHomeScreen()">🏠 Home</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-bar-bg" id="progressBarBg" style="display: none;">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+
+      <!-- Question Container -->
+      <div id="questionContainer" style="display: none;">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2" id="qTypeBadge">SINGLE CHOICE</div>
+        <h2 class="text-xl md:text-2xl font-bold text-slate-900 mb-4 leading-snug" id="questionText">Loading question...</h2>
+        <div id="codeContainer"></div>
+        
+        <div class="text-sm font-semibold text-slate-500 mb-3" id="instructionText">Select one option:</div>
+        
+        <!-- Options List -->
+        <div id="optionsGrid"></div>
+
+        <!-- Submit Button for Multi-Select -->
+        <div class="flex justify-end mt-4 mb-2" id="multiSubmitContainer" style="display: none;">
+          <button class="btn-action text-base px-8 py-3" id="submitMultiBtn" onclick="submitMultiAnswer()">
+            ✅ Submit Selections
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex justify-end mt-6" id="controlsContainer" style="display: none;">
+        <button class="btn-action text-base px-8 py-3" id="nextBtn" style="display: none;" onclick="handleNextQuestion()">
+          Next Question ➔
+        </button>
+      </div>
+
+      <!-- Result Screen -->
+      <div class="text-center py-4" id="resultScreen" style="display: none;">
+        <h2 class="text-3xl font-bold text-slate-900 mb-2">🎉 Quiz Completed! 🎉</h2>
+        <div class="text-5xl font-extrabold text-amber-600 my-4" id="finalScore">0 / 30</div>
+        <p class="text-lg text-slate-600 mb-6" id="scoreSummary">Awesome effort coding through Python and Pygame Zero!</p>
+
+        <!-- Handwritten Feedback Note -->
+        <div class="handwritten-note">
+          <div class="note-content" id="handwrittenNoteText"></div>
         </div>
 
-        <!-- VIEW 1: HOME COVER -->
-        <div id="view-home" class="game-view active">
-            <div class="home-layout">
-                <h1 class="main-heading">Python revision</h1>
-                <button id="btn-start-quiz" class="btn-gameplay">Start with the revision 🚀</button>
-            </div>
+        <!-- Detailed Review Summary List (Correct & Incorrect Answers) -->
+        <div class="text-left mt-8 bg-slate-50 border-2 border-slate-200 rounded-2xl p-6" id="reviewSummaryContainer">
+          <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">📋 Question Review Summary</h3>
+          <div id="reviewList" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
         </div>
 
-        <!-- VIEW 2: QUIZ ARENA -->
-        <div id="view-arena" class="game-view">
-            <div class="arena-subbar">
-                <div id="arena-level-header" class="level-headline">Level 1: Correct Syntax Snippets</div>
-                <div class="progress-timer-bar">
-                    <div id="arena-timer-fill" class="timer-progress-fill"></div>
-                    <span id="arena-timer-text" class="timer-text-overlay">50s</span>
-                </div>
-            </div>
-
-            <div id="arena-prompt-frame" class="problem-description-card">
-                <p id="arena-question-text" class="problem-prompt-text">Loading question prompt...</p>
-                <div id="arena-syntax-terminal" class="python-syntax-box" style="display: none;"></div>
-            </div>
-
-            <!-- 2x2 SELECTION GRID -->
-            <div id="arena-choices-stack" class="choices-stack-grid"></div>
-
-            <!-- EXPLANATION DRAWER -->
-            <div id="arena-explanation-drawer" class="explanation-review-box">
-                <div class="explanation-label-tag">Explanation 💡</div>
-                <p id="explanation-body-text" class="explanation-body-text">Explanation details...</p>
-            </div>
-
-            <div class="footer-action-row">
-                <button id="btn-next-step" class="btn-gameplay" style="display: none; font-size: 14px; padding: 10px 22px;">Next Question ➡️</button>
-            </div>
+        <div class="flex justify-center gap-4 flex-wrap mt-6">
+          <button class="btn-action" onclick="startQuiz()">🔄 Try Again</button>
+          <button class="btn-action" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" onclick="showHomeScreen()">🏠 Back to Home</button>
         </div>
+      </div>
 
-        <!-- VIEW 3: REPORT & REVIEW CARD -->
-        <div id="view-report" class="game-view">
-            <div class="home-layout" style="padding: 10px 0px;">
-                <h2 class="main-heading" style="font-size: 22px; margin-bottom: 18px;">📊 REVISION REPORT CARD</h2>
-
-                <!-- SCORE METRICS -->
-                <div class="score-metrics-card">
-                    <div class="score-row">
-                        <span>Level 1: Find Correct Snippet (Q1-10)</span>
-                        <span id="rep-l1-score" style="color: #0369A1;">0 / 10</span>
-                    </div>
-                    <div class="score-row">
-                        <span>Level 2: Predict Numerical Output (Q11-20)</span>
-                        <span id="rep-l2-score" style="color: #0369A1;">0 / 10</span>
-                    </div>
-                    <div class="score-row">
-                        <span>Level 3: Turtle &amp; Pygame Zero (Q21-30)</span>
-                        <span id="rep-l3-score" style="color: #0369A1;">0 / 10</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 17px; padding-top: 6px; color: #15803D;">
-                        <span>TOTAL SCORE</span>
-                        <span id="rep-grand-total">0 / 30</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; padding-top: 4px; color: #0284C7;">
-                        <span>PERCENTAGE</span>
-                        <span id="rep-percentage">0%</span>
-                    </div>
-                </div>
-
-                <!-- HANDWRITTEN NOTE FROM TUTOR PRIYADARSHINI -->
-                <div class="handwritten-note-card">
-                    <div class="handwritten-title">Dear Student,</div>
-                    <p id="handwritten-note-body" class="handwritten-body">
-                        Super proud of you for revising Python! You worked through loops, calculations, Turtle geometry, and Pygame Zero text &amp; shape drawing so thoughtfully. Keep coding with this curiosity and passion!
-                    </p>
-                    <div class="handwritten-signature">— Tutor Priyadarshini 💛</div>
-                </div>
-
-                <!-- DETAILED QUESTION LOG TABS -->
-                <div class="review-section">
-                    <div class="review-tabs">
-                        <button class="tab-btn active" onclick="filterReviewLogs('all', this)">All (30)</button>
-                        <button class="tab-btn" onclick="filterReviewLogs('correct', this)">Correct ✅</button>
-                        <button class="tab-btn" onclick="filterReviewLogs('wrong', this)">Needs Review ❌</button>
-                    </div>
-                    <div id="review-items-container"></div>
-                </div>
-
-                <div style="margin-top: 20px;">
-                    <button id="btn-restart-quiz" class="btn-gameplay" style="font-size: 15px; padding: 12px 30px;">Restart Revision 🔄</button>
-                </div>
-            </div>
-        </div>
     </div>
+  </div>
 
-    <script>
-        // MASTER 30 REVISION QUESTIONS (Fresh challenges with Pygame Zero text & shape syntax)
-        const fullQuizChallengesRepo = [
-            // --- SECTION 1: FIND CORRECT SNIPPET OUT OF 4 (Q1 - Q10) ---
-            {
-                prompt: "Question 1: Which is the correct snippet to print even numbers 2, 4, 6, 8 using range()?",
-                choices: [
-                    "for i in range(2, 10, 2):\n    print(i)",
-                    "for i in range(2, 8, 2)\n    print(i)",
-                    "for i in range(2 to 10 step 2):\n    print(i)",
-                    "loop i in range(2, 10, 2):\n    print(i)"
-                ],
-                correctIdx: 0,
-                explanation: "range(2, 10, 2) starts at 2, stops before 10, and steps by 2, printing 2, 4, 6, 8."
-            },
-            {
-                prompt: "Question 2: Which is the correct snippet to double a variable 'coins' until it reaches 16?",
-                choices: [
-                    "coins = 2\nwhile coins < 16:\n    coins *= 2",
-                    "coins = 2\nwhile coins > 16:\n    coins *= 2",
-                    "coins = 2\nwhile coins < 16\n    coins *= 2",
-                    "coins = 2\nwhile coins = 16:\n    coins *= 2"
-                ],
-                correctIdx: 0,
-                explanation: "Starts at 2, checks 'coins < 16' with a colon ':', and multiplies coins by 2 each loop."
-            },
-            {
-                prompt: "Question 3: Which is the correct snippet to calculate 3 raised to the power of 3?",
-                choices: [
-                    "cube = 3 ** 3",
-                    "cube = 3 ^ 3",
-                    "cube = 3 pow 3",
-                    "cube = 3 *** 3"
-                ],
-                correctIdx: 0,
-                explanation: "In Python, '**' raises a number to a power. 3 ** 3 equals 27."
-            },
-            {
-                prompt: "Question 4: Which is the correct snippet to check if a number 'n' is divisible by 5 (zero remainder)?",
-                choices: [
-                    "if n % 5 == 0:\n    print(1)",
-                    "if n // 5 == 0:\n    print(1)",
-                    "if n % 5 = 0:\n    print(1)",
-                    "if n mod 5 == 0\n    print(1)"
-                ],
-                correctIdx: 0,
-                explanation: "The modulo operator '%' gives the remainder, and '==' checks if that remainder equals 0."
-            },
-            {
-                prompt: "Question 5: Which is the correct snippet to check if 'lives' is 0, else if 'lives' is 1, otherwise print 2?",
-                choices: [
-                    "if lives == 0:\n    print(0)\nelif lives == 1:\n    print(1)\nelse:\n    print(2)",
-                    "if lives == 0:\n    print(0)\nelse if lives == 1:\n    print(1)\nelse:\n    print(2)",
-                    "if lives == 0\n    print(0)\nelif lives == 1\n    print(1)\nelse\n    print(2)",
-                    "if lives = 0:\n    print(0)\nelif lives = 1:\n    print(1)"
-                ],
-                correctIdx: 0,
-                explanation: "Python uses 'elif' for extra conditions, '==' for equality checks, and colons ':' at the end of every branch."
-            },
-            {
-                prompt: "Question 6: Which is the correct snippet to check if a player has a key OR more than 100 gold?",
-                choices: [
-                    "if has_key or gold > 100:\n    open_door = 1",
-                    "if has_key and gold > 100:\n    open_door = 1",
-                    "if has_key || gold > 100:\n    open_door = 1",
-                    "if has_key or gold > 100\n    open_door = 1"
-                ],
-                correctIdx: 0,
-                explanation: "The 'or' keyword evaluates to True when at least one of the two conditions is True."
-            },
-            {
-                prompt: "Question 7: Which is the correct snippet to define and call a function that prints the area of a rectangle (no return)?",
-                choices: [
-                    "def show_area(w, h):\n    print(w * h)\n\nshow_area(5, 4)",
-                    "def show_area(w, h)\n    print(w * h)\n\nshow_area(5, 4)",
-                    "func show_area(w, h):\n    print(w * h)\n\nshow_area(5, 4)",
-                    "def show_area(w, h):\n    return w * h\n\nshow_area(5, 4)"
-                ],
-                correctIdx: 0,
-                explanation: "A void/action function uses 'def', ends with ':', prints 'w * h' directly, and is called by name."
-            },
-            {
-                prompt: "Question 8: Which is the correct snippet to define a function that greets a player by name without returning a value?",
-                choices: [
-                    "def welcome(name):\n    print(\"Hi\", name)\n\nwelcome(\"Yixin\")",
-                    "def welcome[name]:\n    print(\"Hi\", name)\n\nwelcome(\"Yixin\")",
-                    "define welcome(name):\n    print(\"Hi\", name)\n\nwelcome(\"Yixin\")",
-                    "def welcome(name):\n    print(\"Hi\", name)\n\ncall welcome(\"Yixin\")"
-                ],
-                correctIdx: 0,
-                explanation: "Function parameters go inside parentheses '()' and functions are called directly with welcome(\"Yixin\")."
-            },
-            {
-                prompt: "Question 9: Which is the correct snippet to replace the first item of a list 'items' with 50?",
-                choices: [
-                    "items[0] = 50",
-                    "items[1] = 50",
-                    "items(0) = 50",
-                    "items.first = 50"
-                ],
-                correctIdx: 0,
-                explanation: "Python list indexing starts at 0, and square brackets 'items[0] = 50' update the first item."
-            },
-            {
-                prompt: "Question 10: Which is the correct snippet to create a dictionary of fruit prices and look up 'apple'?",
-                choices: [
-                    "prices = {\"apple\": 3, \"pear\": 4}\nprint(prices[\"apple\"])",
-                    "prices = [\"apple\": 3, \"pear\": 4]\nprint(prices[\"apple\"])",
-                    "prices = {\"apple\" = 3, \"pear\" = 4}\nprint(prices(\"apple\"))",
-                    "prices = (\"apple\": 3, \"pear\": 4)\nprint(prices[\"apple\"])"
-                ],
-                correctIdx: 0,
-                explanation: "Dictionaries use curly braces {} with colons separating keys and values, and square brackets [] to read a key."
-            },
+  <script>
+    // --- 30-QUESTION DATASET (Python Basics, Tracing, & Pygame Zero) ---
+    const questionsData = [
+      // SECTION 1: FRESH PYTHON CONCEPTS & MULTI-SELECT (Q1 - Q10)
+      {
+        id: 1,
+        section: "Section 1: Python Concepts",
+        type: "SINGLE_CHOICE",
+        question: "1. What data type does the input() function ALWAYS return when a user types something?",
+        options: [
+          { text: "string (str)", isCorrect: true, exp: "Correct! input() always treats whatever the user types as a text string, even if they type numbers." },
+          { text: "integer (int)", isCorrect: false, exp: "Incorrect! Even if you type '25', input() gives it to you as text '25', not a math integer." },
+          { text: "float", isCorrect: false, exp: "Incorrect! You have to wrap input() inside float() if you want a decimal number." },
+          { text: "boolean (bool)", isCorrect: false, exp: "Incorrect! input() returns text strings, not True or False." }
+        ]
+      },
+      {
+        id: 2,
+        section: "Section 1: Python Concepts",
+        type: "MULTI_SELECT",
+        question: "2. Click on all the valid comparison operators in Python:",
+        options: [
+          { text: "==", isCorrect: true, exp: "Correct! Double equals '==' checks if two values are equal." },
+          { text: "!=", isCorrect: true, exp: "Correct! Exclamation equals '!=' checks if two values are NOT equal." },
+          { text: ">=", isCorrect: true, exp: "Correct! '>=' checks if the left value is greater than or equal to the right value." },
+          { text: "<=", isCorrect: true, exp: "Correct! '<=' checks if the left value is less than or equal to the right value." },
+          { text: "=", isCorrect: false, exp: "Incorrect! A single '=' assigns a value to a variable; it does not compare values." },
+          { text: "=>", isCorrect: false, exp: "Incorrect! '=>' is not a valid Python comparison operator (must be >=)." },
+          { text: "<>", isCorrect: false, exp: "Incorrect! '<>' is old syntax not used in modern Python 3 (use != instead)." }
+        ]
+      },
+      {
+        id: 3,
+        section: "Section 1: Python Concepts",
+        type: "TRUE_FALSE",
+        question: "3. State True or False: The // operator in Python gives you the whole number answer of a division without any remainder.",
+        code: `print(10 // 3)`,
+        options: [
+          { text: "True", isCorrect: true, exp: "Correct! '//' is floor division. 10 // 3 equals 3 (it drops the decimal remainder)." },
+          { text: "False", isCorrect: false, exp: "Incorrect! '//' really does give you the whole number quotient without decimals." }
+        ]
+      },
+      {
+        id: 4,
+        section: "Section 1: Python Concepts",
+        type: "SINGLE_CHOICE",
+        question: "4. Which built-in Python function converts text like \"42\" into a whole number so you can do math with it?",
+        options: [
+          { text: "int()", isCorrect: true, exp: "Correct! int(\"42\") turns the text string into the whole integer 42." },
+          { text: "str()", isCorrect: false, exp: "Incorrect! str() turns things into text strings, the opposite of what we want." },
+          { text: "len()", isCorrect: false, exp: "Incorrect! len() counts how many characters or items are inside something." },
+          { text: "type()", isCorrect: false, exp: "Incorrect! type() tells you what data type a variable is, without converting it." }
+        ]
+      },
+      {
+        id: 5,
+        section: "Section 1: Python Concepts",
+        type: "MULTI_SELECT",
+        question: "5. Pick all the keywords used for making decisions (conditions) in Python:",
+        options: [
+          { text: "if", isCorrect: true, exp: "Correct! 'if' starts a conditional check." },
+          { text: "elif", isCorrect: true, exp: "Correct! 'elif' (else if) checks another condition if the first one was False." },
+          { text: "else", isCorrect: true, exp: "Correct! 'else' runs when none of the above conditions were True." },
+          { text: "def", isCorrect: false, exp: "Incorrect! 'def' is used to create functions, not conditions." },
+          { text: "while", isCorrect: false, exp: "Incorrect! 'while' creates a repeating loop, not an if/else branch." },
+          { text: "import", isCorrect: false, exp: "Incorrect! 'import' loads external modules like random or pgzrun." }
+        ]
+      },
+      {
+        id: 6,
+        section: "Section 1: Python Concepts",
+        type: "TRUE_FALSE",
+        question: "6. State True or False: In Python, True and False must always start with a capital letter.",
+        options: [
+          { text: "True", isCorrect: true, exp: "Correct! Boolean values in Python are strictly capitalized: True and False." },
+          { text: "False", isCorrect: false, exp: "Incorrect! Writing lowercase 'true' or 'false' causes a NameError in Python." }
+        ]
+      },
+      {
+        id: 7,
+        section: "Section 1: Python Concepts",
+        type: "SINGLE_CHOICE",
+        question: "7. What does the % (modulo) operator calculate in Python?",
+        code: `print(17 % 5)`,
+        options: [
+          { text: "The remainder left over after dividing two numbers", isCorrect: true, exp: "Correct! 17 divided by 5 is 3 with a remainder of 2, so 17 % 5 gives 2." },
+          { text: "The percentage of a number", isCorrect: false, exp: "Incorrect! Despite looking like a percent sign, % gives division remainders in Python." },
+          { text: "Multiplies two numbers together", isCorrect: false, exp: "Incorrect! Multiplication uses the asterisk '*' symbol." },
+          { text: "Rounds a decimal up to the nearest integer", isCorrect: false, exp: "Incorrect! Rounding uses round(), while % calculates remainders." }
+        ]
+      },
+      {
+        id: 8,
+        section: "Section 1: Python Concepts",
+        type: "SINGLE_CHOICE",
+        question: "8. Which statement immediately stops a loop early before it finishes all its turns?",
+        options: [
+          { text: "break", isCorrect: true, exp: "Correct! 'break' jumps completely out of a loop right away." },
+          { text: "stop", isCorrect: false, exp: "Incorrect! 'stop' is not a Python keyword." },
+          { text: "exit_loop", isCorrect: false, exp: "Incorrect! 'exit_loop' is not a valid keyword in Python." },
+          { text: "continue", isCorrect: false, exp: "Incorrect! 'continue' skips just the current turn and keeps looping, rather than stopping the loop." }
+        ]
+      },
+      {
+        id: 9,
+        section: "Section 1: Python Concepts",
+        type: "TRUE_FALSE",
+        question: "9. State True or False: A list in Python can hold different data types together, such as numbers and strings in the same list.",
+        code: `mixed = ["Star", 100, True]`,
+        options: [
+          { text: "True", isCorrect: true, exp: "Correct! Python lists are super flexible and can store strings, integers, floats, and booleans together." },
+          { text: "False", isCorrect: false, exp: "Incorrect! Python lists actually CAN hold mixed data types at the same time." }
+        ]
+      },
+      {
+        id: 10,
+        section: "Section 1: Python Concepts",
+        type: "SINGLE_CHOICE",
+        question: "10. What does range(4) generate when used inside a for loop?",
+        code: `for i in range(4):\n    print(i)`,
+        options: [
+          { text: "0, 1, 2, 3", isCorrect: true, exp: "Correct! range(4) starts counting at 0 and stops right before 4 (giving 0, 1, 2, 3)." },
+          { text: "1, 2, 3, 4", isCorrect: false, exp: "Incorrect! Python counting starts at 0 by default, not 1." },
+          { text: "0, 1, 2, 3, 4", isCorrect: false, exp: "Incorrect! range(4) generates 4 numbers total, stopping before 4." },
+          { text: "4", isCorrect: false, exp: "Incorrect! range(4) produces a sequence of 4 numbers, not just the single number 4." }
+        ]
+      },
 
-            // --- SECTION 2: PREDICT NUMERICAL OUTPUT (Q11 - Q20) ---
-            {
-                prompt: "Question 11: Predict the numerical output of this list indexing calculation:",
-                code: "gems = [15, 25, 35, 45]\nans = gems[0] + gems[2]\nprint(ans)",
-                choices: [
-                    "50",
-                    "40",
-                    "60",
-                    "70"
-                ],
-                correctIdx: 0,
-                explanation: "gems[0] is 15 and gems[2] is 35. 15 + 35 = 50."
-            },
-            {
-                prompt: "Question 12: Predict the numerical output after popping and appending on this list:",
-                code: "bag = [4, 8, 12]\nbag.pop()\nbag.append(10)\nprint(len(bag) * bag[2])",
-                choices: [
-                    "30",
-                    "36",
-                    "24",
-                    "20"
-                ],
-                correctIdx: 0,
-                explanation: "pop() removes 12 -> [4, 8]. append(10) makes [4, 8, 10]. len(bag) is 3 and bag[2] is 10. 3 * 10 = 30."
-            },
-            {
-                prompt: "Question 13: Predict the numerical output of this tuple calculation:",
-                code: "box = (3, 6, 18)\nres = (box[2] // box[0]) + box[1]\nprint(res)",
-                choices: [
-                    "12",
-                    "9",
-                    "15",
-                    "8"
-                ],
-                correctIdx: 0,
-                explanation: "box[2] // box[0] is 18 // 3 = 6. Adding box[1] (6) gives 6 + 6 = 12."
-            },
-            {
-                prompt: "Question 14: Predict the numerical output of this dictionary calculation:",
-                code: "stars = {1: 40, 2: 90, 3: 25}\nans = stars[2] - stars[1] + stars[3]\nprint(ans)",
-                choices: [
-                    "75",
-                    "155",
-                    "25",
-                    "65"
-                ],
-                correctIdx: 0,
-                explanation: "stars[2] (90) - stars[1] (40) = 50. Adding stars[3] (25) equals 75."
-            },
-            {
-                prompt: "Question 15: What number will print from this for loop sum?",
-                code: "total = 0\nfor i in range(2, 6):\n    total += i\nprint(total)",
-                choices: [
-                    "14",
-                    "20",
-                    "9",
-                    "12"
-                ],
-                correctIdx: 0,
-                explanation: "range(2, 6) gives 2, 3, 4, 5. Total = 2 + 3 + 4 + 5 = 14."
-            },
-            {
-                prompt: "Question 16: Predict the numerical output of this while loop:",
-                code: "n = 2\nwhile n < 15:\n    n += 4\nprint(n)",
-                choices: [
-                    "18",
-                    "14",
-                    "16",
-                    "15"
-                ],
-                correctIdx: 0,
-                explanation: "n goes 2 -> 6 -> 10 -> 14 -> 18. Once n is 18, '18 < 15' is False, so 18 prints."
-            },
-            {
-                prompt: "Question 17: Predict what number will print from this conditional check:",
-                code: "num = 22\nif num % 5 == 0:\n    out = 10\nelif num % 2 == 0:\n    out = 20\nelse:\n    out = 30\nprint(out)",
-                choices: [
-                    "20",
-                    "10",
-                    "30",
-                    "22"
-                ],
-                correctIdx: 0,
-                explanation: "22 % 5 is 2 (not 0), while 22 % 2 is 0, so the elif branch runs and prints 20."
-            },
-            {
-                prompt: "Question 18: What number will print from this function call?",
-                code: "def calc_points(k):\n    pts = (k * 4) - (k % 3)\n    print(pts)\n\ncalc_points(5)",
-                choices: [
-                    "18",
-                    "20",
-                    "19",
-                    "15"
-                ],
-                correctIdx: 0,
-                explanation: "5 * 4 = 20, and 5 % 3 = 2. 20 - 2 = 18."
-            },
-            {
-                prompt: "Question 19: Predict the numerical output using exponent and integer division:",
-                code: "x = 3 ** 2\ny = 19 // 4\nprint(x + y)",
-                choices: [
-                    "13",
-                    "14",
-                    "10",
-                    "12"
-                ],
-                correctIdx: 0,
-                explanation: "3 ** 2 = 9, and 19 // 4 = 4. 9 + 4 = 13."
-            },
-            {
-                prompt: "Question 20: What number prints after looping over this list with a condition?",
-                code: "vals = [3, 8, 5, 10]\nans = 0\nfor v in vals:\n    if v > 5:\n        ans += v\nprint(ans)",
-                choices: [
-                    "18",
-                    "26",
-                    "23",
-                    "15"
-                ],
-                correctIdx: 0,
-                explanation: "Only values greater than 5 (8 and 10) are added to ans. 8 + 10 = 18."
-            },
+      // SECTION 2: BUG HUNTING & OUTPUT PREDICTION (Q11 - Q20)
+      {
+        id: 11,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "11. Why does this code show a TypeError?",
+        code: `age = input("Enter your age: ")\nnext_year = age + 1`,
+        isCodeOptions: false,
+        options: [
+          { text: "age is a string from input(), so you cannot add the integer 1 without int(age)", isCorrect: true, exp: "Correct! You must convert age with int(age) before adding 1 to it." },
+          { text: "Variables cannot contain underscores like next_year", isCorrect: false, exp: "Incorrect! Underscores in variable names are completely valid." },
+          { text: "input() cannot have text inside its parentheses", isCorrect: false, exp: "Incorrect! Putting a prompt message inside input() is normal and valid." },
+          { text: "You must use == instead of = on line 2", isCorrect: false, exp: "Incorrect! Single '=' is right for saving a value to next_year." }
+        ]
+      },
+      {
+        id: 12,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "12. Predict the output of this string repetition code:",
+        code: `word = "Go"\nprint(word * 3)`,
+        options: [
+          { text: "GoGoGo", isCorrect: true, exp: "Correct! Multiplying a string by an integer repeats that string 3 times!" },
+          { text: "Go 3", isCorrect: false, exp: "Incorrect! Multiplying strings repeats the text rather than adding a space and number." },
+          { text: "Error", isCorrect: false, exp: "Incorrect! Python allows multiplying strings by whole numbers." },
+          { text: "GoGo", isCorrect: false, exp: "Incorrect! It repeats 3 times ('GoGoGo'), not twice." }
+        ]
+      },
+      {
+        id: 13,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "13. Find the syntax error in this 'elif' ladder:",
+        code: `points = 80\nif points > 90:\n    print("Gold")\nelse if points > 70:\n    print("Silver")`,
+        options: [
+          { text: "Python uses 'elif' instead of 'else if'", isCorrect: true, exp: "Correct! In Python, 'else if' is shortened to a single keyword: 'elif'." },
+          { text: "points > 90 needs parentheses around it", isCorrect: false, exp: "Incorrect! Python does not require parentheses around conditions." },
+          { text: "print(\"Silver\") should not be indented", isCorrect: false, exp: "Incorrect! Code inside an elif block MUST be indented." },
+          { text: "80 must be inside quotes", isCorrect: false, exp: "Incorrect! Numbers used for greater-than checks should not have quotes." }
+        ]
+      },
+      {
+        id: 14,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "14. What will be printed by this list slice?",
+        code: `items = ["sword", "shield", "potion", "map"]\nprint(items[1:3])`,
+        options: [
+          { text: "['shield', 'potion']", isCorrect: true, exp: "Correct! Slicing [1:3] starts at index 1 ('shield') and stops BEFORE index 3 ('map')." },
+          { text: "['sword', 'shield', 'potion']", isCorrect: false, exp: "Incorrect! Index 0 is 'sword', and slicing starts at index 1." },
+          { text: "['shield', 'potion', 'map']", isCorrect: false, exp: "Incorrect! The end index 3 is excluded in Python slicing." },
+          { text: "['potion', 'map']", isCorrect: false, exp: "Incorrect! Index 1 is 'shield', not 'potion'." }
+        ]
+      },
+      {
+        id: 15,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "15. Spot the bug in this function call:",
+        code: `def greet_player(name):\n    print("Welcome", name)\n\ngreet_player()`,
+        options: [
+          { text: "Missing an argument inside greet_player() for 'name'", isCorrect: true, exp: "Correct! The function expects 1 argument (name), so calling greet_player() empty causes an error." },
+          { text: "def must be written in uppercase DEF", isCorrect: false, exp: "Incorrect! 'def' must always be lowercase." },
+          { text: "print cannot print two things separated by a comma", isCorrect: false, exp: "Incorrect! print() easily prints multiple items separated by commas." },
+          { text: "Functions cannot be called at the bottom of the file", isCorrect: false, exp: "Incorrect! Functions must be called AFTER they are defined." }
+        ]
+      },
+      {
+        id: 16,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "16. Predict what gets printed on screen:",
+        code: `x = 5\ny = 2\nprint(x > 3 and y > 10)`,
+        options: [
+          { text: "False", isCorrect: true, exp: "Correct! x > 3 is True, but y > 10 is False. With 'and', BOTH sides must be True!" },
+          { text: "True", isCorrect: false, exp: "Incorrect! Even though 5 > 3 is True, 2 > 10 is False, making the whole 'and' statement False." },
+          { text: "5", isCorrect: false, exp: "Incorrect! Comparison expressions output True or False, not numbers." },
+          { text: "Error", isCorrect: false, exp: "Incorrect! This is valid boolean logic." }
+        ]
+      },
+      {
+        id: 17,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "17. What will be printed after popping an item from this list?",
+        code: `bag = ["apple", "coin", "key"]\nbag.pop()\nprint(bag)`,
+        options: [
+          { text: "['apple', 'coin']", isCorrect: true, exp: "Correct! .pop() without an index removes and returns the very last item ('key')." },
+          { text: "['coin', 'key']", isCorrect: false, exp: "Incorrect! .pop() removes from the end of the list by default, not the start." },
+          { text: "['key']", isCorrect: false, exp: "Incorrect! Printing 'bag' shows what remains inside the bag after 'key' is removed." },
+          { text: "['apple', 'coin', 'key']", isCorrect: false, exp: "Incorrect! .pop() modifies the list by removing the last item." }
+        ]
+      },
+      {
+        id: 18,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "18. Find the error in this loop that tries to print \"Hi\" 3 times:",
+        code: `count = 3\nwhile count > 0:\n    print("Hi")`,
+        options: [
+          { text: "Infinite loop! 'count' never decreases so count > 0 stays True forever", isCorrect: true, exp: "Correct! Without 'count = count - 1' inside the loop, it runs forever!" },
+          { text: "while loops cannot check > 0", isCorrect: false, exp: "Incorrect! Checking > 0 is standard practice in while loops." },
+          { text: "count must start at 0", isCorrect: false, exp: "Incorrect! Starting at 3 is fine as long as you subtract 1 each turn." },
+          { text: "print(\"Hi\") needs a semicolon", isCorrect: false, exp: "Incorrect! Python does not use semicolons." }
+        ]
+      },
+      {
+        id: 19,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "19. What value is printed by this function?",
+        code: `def add_bonus(score):\n    return score + 50\n\nmy_score = add_bonus(100)\nprint(my_score)`,
+        options: [
+          { text: "150", isCorrect: true, exp: "Correct! add_bonus(100) returns 100 + 50 = 150, which is stored in my_score and printed!" },
+          { text: "100", isCorrect: false, exp: "Incorrect! The returned value (150) WAS stored in my_score." },
+          { text: "50", isCorrect: false, exp: "Incorrect! 50 is added to 100, resulting in 150." },
+          { text: "None", isCorrect: false, exp: "Incorrect! Because the function has a 'return' statement, it hands back 150 instead of None." }
+        ]
+      },
+      {
+        id: 20,
+        section: "Section 2: Bug Hunt & Output",
+        type: "SINGLE_CHOICE",
+        question: "20. What will be printed by this 'or' condition?",
+        code: `has_key = False\nhas_pass = True\nif has_key or has_pass:\n    print("Door Open")`,
+        options: [
+          { text: "Door Open", isCorrect: true, exp: "Correct! With 'or', only ONE side needs to be True. Since has_pass is True, the door opens!" },
+          { text: "Nothing is printed", isCorrect: false, exp: "Incorrect! 'or' succeeds if at least one condition is True." },
+          { text: "True", isCorrect: false, exp: "Incorrect! The print statement prints the string 'Door Open'." },
+          { text: "SyntaxError", isCorrect: false, exp: "Incorrect! Using 'or' between two boolean variables is completely valid." }
+        ]
+      },
 
-            // --- SECTION 3: TURTLE & PYGAME ZERO (TEXT & SHAPE SYNTAX) (Q21 - Q30) ---
-            {
-                prompt: "Question 21: You want to draw an equilateral triangle (3 equal sides) in Turtle. What angle must the turtle turn at each corner?",
-                code: "for i in range(3):\n    t.forward(100)\n    t.left(?)",
-                choices: [
-                    "120 degrees",
-                    "60 degrees",
-                    "90 degrees",
-                    "180 degrees"
-                ],
-                correctIdx: 0,
-                explanation: "A full turn is 360 degrees. Dividing 360 by 3 corners gives an exterior turn angle of 120 degrees."
-            },
-            {
-                prompt: "Question 22: Which Turtle command moves the pen to coordinates (50, -40) WITHOUT drawing a line on the screen?",
-                choices: [
-                    "t.penup()\nt.goto(50, -40)\nt.pendown()",
-                    "t.stop()\nt.move(50, -40)\nt.start()",
-                    "t.hide()\nt.goto(50, -40)\nt.show()",
-                    "t.lift()\nt.pos(50, -40)\nt.drop()"
-                ],
-                correctIdx: 0,
-                explanation: "t.penup() lifts the pen so t.goto(50, -40) moves invisibly, and t.pendown() puts it back down."
-            },
-            {
-                prompt: "Question 23: In Pygame Zero, which built-in function is used to display text and shapes on the game window?",
-                choices: [
-                    "def draw():",
-                    "def paint():",
-                    "def render_screen():",
-                    "def show():"
-                ],
-                correctIdx: 0,
-                explanation: "Pygame Zero calls 'def draw():' whenever the screen needs to redraw text, actors, and shapes."
-            },
-            {
-                prompt: "Question 24: In Pygame Zero, which is the correct syntax to draw the text \"Game Over\" at position (150, 200) in white?",
-                choices: [
-                    "screen.draw.text(\"Game Over\", (150, 200), color=\"white\")",
-                    "screen.text(\"Game Over\", x=150, y=200, color=\"white\")",
-                    "draw.text(screen, \"Game Over\", (150, 200))",
-                    "screen.write.text(\"Game Over\", [150, 200], \"white\")"
-                ],
-                correctIdx: 0,
-                explanation: "Pygame Zero uses screen.draw.text(\"message\", (x, y), color=...) to draw text onto the screen."
-            },
-            {
-                prompt: "Question 25: In Pygame Zero, which syntax correctly draws centered text with a font size of 48?",
-                choices: [
-                    "screen.draw.text(\"YOU WIN!\", center=(300, 200), fontsize=48)",
-                    "screen.draw.text(\"YOU WIN!\", middle=(300, 200), size=48)",
-                    "screen.text.center(\"YOU WIN!\", (300, 200), 48)",
-                    "screen.draw.string(\"YOU WIN!\", center=[300, 200], font=48)"
-                ],
-                correctIdx: 0,
-                explanation: "screen.draw.text() accepts keyword arguments like center=(x, y) and fontsize=48 to style and center text."
-            },
-            {
-                prompt: "Question 26: In Pygame Zero, which is the correct syntax to draw a solid (filled) blue rectangle using a Rect object 'box'?",
-                choices: [
-                    "screen.draw.filled_rect(box, \"blue\")",
-                    "screen.draw.rect_filled(box, \"blue\")",
-                    "screen.fill.rect(box, \"blue\")",
-                    "screen.draw.box(box, color=\"blue\", fill=True)"
-                ],
-                correctIdx: 0,
-                explanation: "screen.draw.filled_rect(rect, color) draws a solid filled rectangle, while screen.draw.rect() draws an outline."
-            },
-            {
-                prompt: "Question 27: In Pygame Zero, which syntax creates a Rect at x=50, y=80 with width=120 and height=40, and draws its outline in red?",
-                choices: [
-                    "bar = Rect((50, 80), (120, 40))\nscreen.draw.rect(bar, \"red\")",
-                    "bar = Rect(50, 80)\nscreen.draw.outline_rect(bar, \"red\")",
-                    "bar = Rectangle((50, 80), (120, 40))\nscreen.rect(bar, \"red\")",
-                    "bar = Rect((120, 40))\nscreen.draw.rect((50, 80), bar, \"red\")"
-                ],
-                correctIdx: 0,
-                explanation: "Rect((x, y), (width, height)) defines the rectangle, and screen.draw.rect(rect, color) draws its outline."
-            },
-            {
-                prompt: "Question 28: In Pygame Zero, which is the correct syntax to draw a hollow yellow circle at (250, 300) with radius 40?",
-                choices: [
-                    "screen.draw.circle((250, 300), 40, \"yellow\")",
-                    "screen.draw.circle(250, 300, radius=40, \"yellow\")",
-                    "screen.circle((250, 300), 40, color=\"yellow\")",
-                    "screen.draw.oval((250, 300), 40, \"yellow\")"
-                ],
-                correctIdx: 0,
-                explanation: "screen.draw.circle((x, y), radius, color) takes the center tuple, radius, and color in that exact order."
-            },
-            {
-                prompt: "Question 29: In Pygame Zero, which is the correct syntax to draw a solid (filled) green circle at (100, 100) with radius 25?",
-                choices: [
-                    "screen.draw.filled_circle((100, 100), 25, \"green\")",
-                    "screen.draw.solid_circle((100, 100), 25, \"green\")",
-                    "screen.fill.circle((100, 100), 25, \"green\")",
-                    "screen.draw.circle((100, 100), 25, \"green\", filled)"
-                ],
-                correctIdx: 0,
-                explanation: "screen.draw.filled_circle((x, y), radius, color) draws a solid filled circle on the Pygame Zero screen."
-            },
-            {
-                prompt: "Question 30: In Pygame Zero, which is the correct syntax to draw a straight white line from (0, 100) to (400, 100)?",
-                choices: [
-                    "screen.draw.line((0, 100), (400, 100), \"white\")",
-                    "screen.line((0, 100), (400, 100), \"white\")",
-                    "screen.draw.line(0, 100, 400, 100, \"white\")",
-                    "screen.draw.segment((0, 100), (400, 100), \"white\")"
-                ],
-                correctIdx: 0,
-                explanation: "screen.draw.line(start_pos, end_pos, color) draws a line between two (x, y) coordinate tuples."
-            }
-        ];
+      // SECTION 3: PYGAME ZERO GAME CODING (Q21 - Q30)
+      {
+        id: 21,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "21. In Pygame Zero, how do you create an Actor (sprite) using an image named 'alien.png'?",
+        isCodeOptions: true,
+        options: [
+          { text: "alien = Actor('alien')", isCorrect: true, exp: "Correct! Actor('alien') automatically loads 'alien.png' from your images folder!" },
+          { text: "alien = Sprite('alien.png')", isCorrect: false, exp: "Incorrect! Pygame Zero uses Actor(), not Sprite()." },
+          { text: "alien = Image.load('alien')", isCorrect: false, exp: "Incorrect! Pygame Zero simplifies sprite creation with Actor('alien')." },
+          { text: "alien = actor('alien')", isCorrect: false, exp: "Incorrect! Actor must start with a capital 'A': Actor('alien')." }
+        ]
+      },
+      {
+        id: 22,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "22. If I want to make a sprite (Actor named 'player') move towards the LEFT when pressing the 'A' key, which is the correct code inside update()?",
+        isCodeOptions: true,
+        options: [
+          { text: "if keyboard.a:\n    player.x -= 5", isCorrect: true, exp: "Correct! In Pygame Zero, X decreases towards 0 on the left edge, so 'player.x -= 5' moves left!" },
+          { text: "if keyboard.a:\n    player.x += 5", isCorrect: false, exp: "Incorrect! Adding to player.x moves the sprite to the RIGHT, not left!" },
+          { text: "if keyboard.a:\n    player.y -= 5", isCorrect: false, exp: "Incorrect! Changing player.y moves the sprite UP or DOWN, not left!" },
+          { text: "if key == 'A':\n    player.left()", isCorrect: false, exp: "Incorrect! Pygame Zero checks keys using 'keyboard.a' and moves using player.x." }
+        ]
+      },
+      {
+        id: 23,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "23. An enemy sprite falls from the top towards the bottom of a screen with height = 600. If it goes off the bottom edge, I want it to wrap around back to the top! Which is the correct code?",
+        isCodeOptions: true,
+        options: [
+          { text: "if enemy.top > HEIGHT:\n    enemy.bottom = 0", isCorrect: true, exp: "Correct! Once enemy.top passes HEIGHT (the bottom of the screen), setting enemy.bottom = 0 wraps it smoothly back to the top!" },
+          { text: "if enemy.y < 0:\n    enemy.y = HEIGHT", isCorrect: false, exp: "Incorrect! That wraps an actor moving UP off the top edge down to the bottom, not top-to-bottom!" },
+          { text: "if enemy.x > WIDTH:\n    enemy.x = 0", isCorrect: false, exp: "Incorrect! That wraps left-to-right horizontal movement, not top-to-bottom!" },
+          { text: "if enemy.bottom == 0:\n    enemy.top = HEIGHT", isCorrect: false, exp: "Incorrect! That checks if it is already at the top and teleports it to the bottom." }
+        ]
+      },
+      {
+        id: 24,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "24. In a Pygame Zero game, if I want to increase the player's score by 10 when collecting a coin, which is the correct code?",
+        isCodeOptions: true,
+        options: [
+          { text: "score += 10", isCorrect: true, exp: "Correct! 'score += 10' (or score = score + 10) adds 10 points to the current score!" },
+          { text: "score =+ 10", isCorrect: false, exp: "Incorrect! '=+' sets score equal to positive 10 instead of adding 10 to the existing score!" },
+          { text: "score == 10", isCorrect: false, exp: "Incorrect! '==' checks if score equals 10; it doesn't increase it." },
+          { text: "score + 10", isCorrect: false, exp: "Incorrect! Without '=' or '+=', the added 10 isn't saved back into 'score'!" }
+        ]
+      },
+      {
+        id: 25,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "25. Which special Pygame Zero function is automatically called 60 times every second to move actors and check game logic?",
+        options: [
+          { text: "def update():", isCorrect: true, exp: "Correct! Pygame Zero runs update() continuously (60 frames per second) for game movement and logic." },
+          { text: "def draw():", isCorrect: false, exp: "Incorrect! draw() is only for drawing images, shapes, and text onto the screen." },
+          { text: "def start():", isCorrect: false, exp: "Incorrect! 'start()' is not a built-in Pygame Zero game loop function." },
+          { text: "def loop():", isCorrect: false, exp: "Incorrect! Pygame Zero uses update() and draw() instead of loop()." }
+        ]
+      },
+      {
+        id: 26,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "TRUE_FALSE",
+        question: "26. State True or False: In Pygame Zero, the point (0, 0) is located at the TOP-LEFT corner of the game window.",
+        options: [
+          { text: "True", isCorrect: true, exp: "Correct! (0, 0) is at the top-left corner. X increases going right, and Y increases going down!" },
+          { text: "False", isCorrect: false, exp: "Incorrect! Unlike math graphs, screen coordinates start with (0, 0) at the top-left corner." }
+        ]
+      },
+      {
+        id: 27,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "27. How do you check if two Actors ('player' and 'coin') have touched or collided in Pygame Zero?",
+        isCodeOptions: true,
+        options: [
+          { text: "if player.colliderect(coin):", isCorrect: true, exp: "Correct! colliderect() checks if the rectangle bounding boxes of two Actors overlap!" },
+          { text: "if player.touches(coin):", isCorrect: false, exp: "Incorrect! Pygame Zero uses colliderect(), not touches()." },
+          { text: "if player == coin:", isCorrect: false, exp: "Incorrect! '==' checks if they are the exact same object, not if their positions collide." },
+          { text: "if collide(player, coin):", isCorrect: false, exp: "Incorrect! colliderect is a method called directly on an Actor: player.colliderect(coin)." }
+        ]
+      },
+      {
+        id: 28,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "28. What does screen.clear() do inside the draw() function in Pygame Zero?",
+        options: [
+          { text: "Wipes away the previous frame's drawings so sprites don't leave blurry trails", isCorrect: true, exp: "Correct! Clearing the screen before redrawing ensures clean, smooth animation every frame!" },
+          { text: "Closes the game window immediately", isCorrect: false, exp: "Incorrect! screen.clear() clears the canvas for the next frame; it doesn't close the game." },
+          { text: "Resets the player's score back to 0", isCorrect: false, exp: "Incorrect! screen.clear() only affects visual drawings on the screen, not variables." },
+          { text: "Deletes all Actor images from your computer", isCorrect: false, exp: "Incorrect! It only clears the current screen display." }
+        ]
+      },
+      {
+        id: 29,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "29. Which code moves a rocket Actor UPWARDS when the UP arrow key is pressed?",
+        isCodeOptions: true,
+        options: [
+          { text: "if keyboard.up:\n    rocket.y -= 5", isCorrect: true, exp: "Correct! Because Y=0 is at the top of the screen, subtracting from rocket.y moves the rocket UP!" },
+          { text: "if keyboard.up:\n    rocket.y += 5", isCorrect: false, exp: "Incorrect! Adding to rocket.y moves the rocket DOWN towards the bottom of the screen!" },
+          { text: "if keyboard.up:\n    rocket.x -= 5", isCorrect: false, exp: "Incorrect! Changing rocket.x moves horizontally (left/right), not up!" },
+          { text: "if keyboard.up_arrow:\n    rocket.up()", isCorrect: false, exp: "Incorrect! The up arrow key is 'keyboard.up', and movement changes rocket.y." }
+        ]
+      },
+      {
+        id: 30,
+        section: "Section 3: Pygame Zero 🎮",
+        type: "SINGLE_CHOICE",
+        question: "30. In Pygame Zero, how do you draw a sprite named 'player' onto the screen inside the draw() function?",
+        isCodeOptions: true,
+        options: [
+          { text: "player.draw()", isCorrect: true, exp: "Correct! Calling player.draw() inside draw() renders your Actor image on screen!" },
+          { text: "draw(player)", isCorrect: false, exp: "Incorrect! draw() is a method called directly on the Actor object: player.draw()." },
+          { text: "player.show()", isCorrect: false, exp: "Incorrect! Pygame Zero uses .draw(), not .show()." },
+          { text: "screen.draw(player)", isCorrect: false, exp: "Incorrect! Actors draw themselves using player.draw()." }
+        ]
+      }
+    ];
 
-        let activeIndex = 0;
-        let runningScore = 0;
-        let l1Points = 0; 
-        let l2Points = 0; 
-        let l3Points = 0;
+    // --- STATE VARIABLES ---
+    let currentQIndex = 0;
+    let score = 0;
+    let timerSeconds = 50;
+    let timerInterval = null;
+    let answeredCurrent = false;
+    let selectedIndices = new Set();
+    let currentOptions = [];
+    let userHistory = [];
 
-        let clockIntervalRef = null;
-        let secondsRemaining = 50;
-        let phaseLocked = false;
-        let userResponsesLog = [];
+    // --- CANVAS FLOATING SHAPES ANIMATION ---
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let floaters = [];
 
-        // DOM elements
-        const viewHome = document.getElementById("view-home");
-        const viewArena = document.getElementById("view-arena");
-        const viewReport = document.getElementById("view-report");
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-        const hudIndexTracker = document.getElementById("hud-index-tracker");
-        const hudScoreTracker = document.getElementById("hud-score-tracker");
-        const arenaTimerFill = document.getElementById("arena-timer-fill");
-        const arenaTimerText = document.getElementById("arena-timer-text");
+    const shapeColors = ['#f43f5e', '#3b82f6', '#10b981', '#a855f7', '#f97316', '#06b6d4'];
+
+    class FloatingShape {
+      constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height;
+      }
+
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -40;
+        this.size = Math.random() * 18 + 16;
+        this.speedY = Math.random() * 1.4 + 0.7;
+        this.speedRot = (Math.random() - 0.5) * 0.03;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.color = shapeColors[Math.floor(Math.random() * shapeColors.length)];
+        this.kind = Math.floor(Math.random() * 3); // 0: puzzle, 1: star, 2: diamond
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.rotation += this.speedRot;
+        if (this.y > canvas.height + 50) {
+          this.reset();
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = 0.55;
+
+        const s = this.size;
+        if (this.kind === 0) {
+          // Puzzle piece
+          ctx.beginPath();
+          ctx.moveTo(-s/2, -s/2);
+          ctx.lineTo(-s/6, -s/2);
+          ctx.arc(0, -s/2, s/6, Math.PI, 0, false);
+          ctx.lineTo(s/2, -s/2);
+          ctx.lineTo(s/2, -s/6);
+          ctx.arc(s/2, 0, s/6, -Math.PI/2, Math.PI/2, false);
+          ctx.lineTo(s/2, s/2);
+          ctx.lineTo(-s/2, s/2);
+          ctx.closePath();
+          ctx.fill();
+        } else if (this.kind === 1) {
+          // Game controller D-pad cross
+          const arm = s / 3;
+          ctx.fillRect(-arm/2, -s/2, arm, s);
+          ctx.fillRect(-s/2, -arm/2, s, arm);
+        } else {
+          // Arcade Diamond Gem
+          ctx.beginPath();
+          ctx.moveTo(0, -s/2);
+          ctx.lineTo(s/2, 0);
+          ctx.lineTo(0, s/2);
+          ctx.lineTo(-s/2, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 32; i++) {
+      floaters.push(new FloatingShape());
+    }
+
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      floaters.forEach(f => {
+        f.update();
+        f.draw();
+      });
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // --- QUIZ ENGINE FUNCTIONS ---
+
+    function loadQuestion() {
+      answeredCurrent = false;
+      selectedIndices.clear();
+      clearInterval(timerInterval);
+      timerSeconds = 50;
+      updateTimerDisplay();
+
+      const q = questionsData[currentQIndex];
+
+      document.getElementById('sectionBadge').innerText = q.section;
+      document.getElementById('qCounter').innerText = `Q ${currentQIndex + 1} / 30`;
+      
+      const progressPercent = ((currentQIndex) / 30) * 100;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+      // Type Badges & Instructions
+      const qTypeBadge = document.getElementById('qTypeBadge');
+      const instructionText = document.getElementById('instructionText');
+      const multiSubmitContainer = document.getElementById('multiSubmitContainer');
+      const submitMultiBtn = document.getElementById('submitMultiBtn');
+      
+      submitMultiBtn.disabled = false;
+
+      if (q.type === 'MULTI_SELECT') {
+        qTypeBadge.innerText = '☑️ MULTI-SELECT QUESTION';
+        instructionText.innerText = 'Click on all correct choices, then press "Submit Selections":';
+        multiSubmitContainer.style.display = 'flex';
+      } else if (q.type === 'TRUE_FALSE') {
+        qTypeBadge.innerText = '⚡ TRUE OR FALSE';
+        instructionText.innerText = 'Select True or False:';
+        multiSubmitContainer.style.display = 'none';
+      } else {
+        qTypeBadge.innerText = '💡 MULTIPLE CHOICE';
+        instructionText.innerText = 'Select the one correct answer:';
+        multiSubmitContainer.style.display = 'none';
+      }
+
+      document.getElementById('questionText').innerText = q.question;
+
+      // Code Container
+      const codeContainer = document.getElementById('codeContainer');
+      if (q.code) {
+        codeContainer.innerHTML = `<pre class="code-box"><code>${escapeHTML(q.code)}</code></pre>`;
+      } else {
+        codeContainer.innerHTML = '';
+      }
+
+      // Render Options
+      const optionsGrid = document.getElementById('optionsGrid');
+      optionsGrid.innerHTML = '';
+      
+      if (q.type === 'TRUE_FALSE') {
+        currentOptions = [...q.options];
+      } else {
+        // Dynamic shuffle
+        currentOptions = [...q.options].sort(() => Math.random() - 0.5);
+      }
+
+      currentOptions.forEach((opt, idx) => {
+        const itemWrapper = document.createElement('div');
+        itemWrapper.className = 'option-item';
+
+        const btn = document.createElement('button');
+        btn.className = q.isCodeOptions ? 'option-btn code-option' : 'option-btn';
+        btn.id = `optBtn_${idx}`;
+        btn.innerHTML = `<span>${escapeHTML(opt.text)}</span> <span class="status-icon" id="status_${idx}"></span>`;
+        btn.onclick = () => handleOptionClick(idx);
+
+        const expDiv = document.createElement('div');
+        expDiv.className = 'btn-explanation';
+        expDiv.id = `expDiv_${idx}`;
+
+        itemWrapper.appendChild(btn);
+        itemWrapper.appendChild(expDiv);
+        optionsGrid.appendChild(itemWrapper);
+      });
+
+      document.getElementById('nextBtn').style.display = 'none';
+
+      // 50-Second Countdown Timer
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerDisplay();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const badge = document.getElementById('timerBadge');
+      badge.innerText = `⏱️ ${timerSeconds}s`;
+      if (timerSeconds <= 10) {
+        badge.style.backgroundColor = '#fee2e2';
+        badge.style.color = '#dc2626';
+      } else {
+        badge.style.backgroundColor = '#fef3c7';
+        badge.style.color = '#b45309';
+      }
+    }
+
+    function handleOptionClick(index) {
+      if (answeredCurrent) return;
+      const q = questionsData[currentQIndex];
+
+      if (q.type === 'MULTI_SELECT') {
+        const btn = document.getElementById(`optBtn_${index}`);
+        if (selectedIndices.has(index)) {
+          selectedIndices.delete(index);
+          btn.classList.remove('selected');
+        } else {
+          selectedIndices.add(index);
+          btn.classList.add('selected');
+        }
+      } else {
+        evaluateSingleChoice(index);
+      }
+    }
+
+    function evaluateSingleChoice(selectedIndex) {
+      answeredCurrent = true;
+      clearInterval(timerInterval);
+
+      const q = questionsData[currentQIndex];
+      const selectedOpt = currentOptions[selectedIndex];
+      const correctOpts = currentOptions.filter(o => o.isCorrect).map(o => o.text);
+
+      currentOptions.forEach((_, i) => {
+        const btn = document.getElementById(`optBtn_${i}`);
+        if (btn) btn.disabled = true;
+      });
+
+      const isCorrect = selectedOpt.isCorrect;
+
+      if (isCorrect) {
+        score++;
+      }
+
+      userHistory.push({
+        question: q.question,
+        isCorrect: isCorrect,
+        userAnswer: selectedOpt.text,
+        correctAnswer: correctOpts.join(", ")
+      });
+
+      // Show explanations directly under buttons
+      currentOptions.forEach((opt, i) => {
+        const btn = document.getElementById(`optBtn_${i}`);
+        const statusSpan = document.getElementById(`status_${i}`);
+        const expDiv = document.getElementById(`expDiv_${i}`);
+
+        if (i === selectedIndex) {
+          if (opt.isCorrect) {
+            btn.classList.add('correct');
+            statusSpan.innerText = '✅';
+            expDiv.className = 'btn-explanation correct-exp';
+            expDiv.innerHTML = `<strong>✅ Correct:</strong> ${opt.exp}`;
+          } else {
+            btn.classList.add('incorrect');
+            statusSpan.innerText = '❌';
+            expDiv.className = 'btn-explanation incorrect-exp';
+            expDiv.innerHTML = `<strong>❌ Why this is wrong:</strong> ${opt.exp}`;
+          }
+          expDiv.style.display = 'block';
+        } else if (opt.isCorrect) {
+          btn.classList.add('correct');
+          statusSpan.innerText = '💡 Correct Answer';
+          expDiv.className = 'btn-explanation correct-exp';
+          expDiv.innerHTML = `<strong>💡 Correct Answer:</strong> ${opt.exp}`;
+          expDiv.style.display = 'block';
+        }
+      });
+
+      document.getElementById('nextBtn').style.display = 'inline-flex';
+    }
+
+    function submitMultiAnswer() {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      clearInterval(timerInterval);
+
+      const q = questionsData[currentQIndex];
+
+      currentOptions.forEach((_, i) => {
+        const btn = document.getElementById(`optBtn_${i}`);
+        if (btn) btn.disabled = true;
+      });
+
+      const submitBtn = document.getElementById('submitMultiBtn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      let allCorrect = true;
+      let userSelectedTexts = [];
+      let correctTexts = [];
+
+      currentOptions.forEach((opt, idx) => {
+        const isSelected = selectedIndices.has(idx);
+        const btn = document.getElementById(`optBtn_${idx}`);
+        const statusSpan = document.getElementById(`status_${idx}`);
+        const expDiv = document.getElementById(`expDiv_${idx}`);
+
+        if (opt.isCorrect) correctTexts.push(opt.text);
+        if (isSelected) userSelectedTexts.push(opt.text);
+
+        if (opt.isCorrect && isSelected) {
+          btn.classList.add('correct');
+          statusSpan.innerText = '✅';
+          expDiv.className = 'btn-explanation correct-exp';
+          expDiv.innerHTML = `<strong>✅ Correct Selection:</strong> ${opt.exp}`;
+          expDiv.style.display = 'block';
+        } else if (opt.isCorrect && !isSelected) {
+          allCorrect = false;
+          btn.classList.add('missed');
+          statusSpan.innerText = '⚠️ Missed Choice';
+          expDiv.className = 'btn-explanation missed-exp';
+          expDiv.innerHTML = `<strong>⚠️ Missed Option:</strong> ${opt.exp}`;
+          expDiv.style.display = 'block';
+        } else if (!opt.isCorrect && isSelected) {
+          allCorrect = false;
+          btn.classList.add('incorrect');
+          statusSpan.innerText = '❌ Incorrect';
+          expDiv.className = 'btn-explanation incorrect-exp';
+          expDiv.innerHTML = `<strong>❌ Incorrect Selection:</strong> ${opt.exp}`;
+          expDiv.style.display = 'block';
+        }
+      });
+
+      if (allCorrect) {
+        score++;
+      }
+
+      userHistory.push({
+        question: q.question,
+        isCorrect: allCorrect,
+        userAnswer: userSelectedTexts.length > 0 ? userSelectedTexts.join(", ") : "None selected",
+        correctAnswer: correctTexts.join(", ")
+      });
+
+      document.getElementById('multiSubmitContainer').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'inline-flex';
+    }
+
+    function handleTimeOut() {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = questionsData[currentQIndex];
+      const correctTexts = [];
+
+      currentOptions.forEach((opt, i) => {
+        const btn = document.getElementById(`optBtn_${i}`);
+        const statusSpan = document.getElementById(`status_${i}`);
+        const expDiv = document.getElementById(`expDiv_${i}`);
+        if (btn) btn.disabled = true;
+
+        if (opt.isCorrect) {
+          correctTexts.push(opt.text);
+          btn.classList.add('correct');
+          statusSpan.innerText = '⏰ Time Up - Correct';
+          expDiv.className = 'btn-explanation correct-exp';
+          expDiv.innerHTML = `<strong>💡 Correct Answer:</strong> ${opt.exp}`;
+          expDiv.style.display = 'block';
+        }
+      });
+
+      userHistory.push({
+        question: q.question,
+        isCorrect: false,
+        userAnswer: "⏰ Time Expired",
+        correctAnswer: correctTexts.join(", ")
+      });
+
+      document.getElementById('multiSubmitContainer').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'inline-flex';
+    }
+
+    function handleNextQuestion() {
+      currentQIndex++;
+      if (currentQIndex < questionsData.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('questionContainer').style.display = 'none';
+      document.getElementById('quizHeader').style.display = 'none';
+      document.getElementById('progressBarBg').style.display = 'none';
+      document.getElementById('multiSubmitContainer').style.display = 'none';
+      document.getElementById('controlsContainer').style.display = 'none';
+
+      // Make sure the result screen is displayed!
+      const resultScreen = document.getElementById('resultScreen');
+      resultScreen.style.display = 'block';
+
+      document.getElementById('finalScore').innerText = `${score} / 30 Points`;
+
+      let summaryMsg = "";
+      if (score >= 27) {
+        summaryMsg = "🌟 Outstanding! You are a Python & Pygame Zero Master!";
+      } else if (score >= 20) {
+        summaryMsg = "🚀 Fantastic job! You have a super strong coding and game dev foundation!";
+      } else if (score >= 12) {
+        summaryMsg = "👍 Good effort! Keep practicing your Python and Pygame Zero logic!";
+      } else {
+        summaryMsg = "💪 Great start! Coding takes practice. Review your answers below and try again!";
+      }
+      document.getElementById('scoreSummary').innerText = summaryMsg;
+
+      // Handwritten Certificate Note signed by Tutor Priyadarshini
+      const noteHtml = `
+        Dear Young Game Developer,<br><br>
+        Congratulations on finishing all 30 questions in your Python Revision! You worked through Python operators, bug hunting, list slicing, Actor movement, keyboard controls, and screen wrap-around mechanics.<br><br>
+        <strong>Your Final Score: ${score} out of 30 Points!</strong><br><br>
+        Keep experimenting, building fun games, and exploring the world of code. You're doing amazing!<br><br>
+        Warm regards,<br>
+        <strong>~ Tutor Priyadarshini ✍️🎮</strong>
+      `;
+      document.getElementById('handwrittenNoteText').innerHTML = noteHtml;
+
+      // Render Question Review List
+      const reviewList = document.getElementById('reviewList');
+      reviewList.innerHTML = '';
+      userHistory.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = item.isCorrect 
+          ? 'p-4 rounded-xl bg-green-50 border-2 border-green-300' 
+          : 'p-4 rounded-xl bg-red-50 border-2 border-red-300';
         
-        const arenaLevelHeader = document.getElementById("arena-level-header");
-        const arenaQuestionText = document.getElementById("arena-question-text");
-        const arenaSyntaxTerminal = document.getElementById("arena-syntax-terminal");
-        const arenaChoicesStack = document.getElementById("arena-choices-stack");
-        
-        const arenaExplanationDrawer = document.getElementById("arena-explanation-drawer");
-        const explanationBodyText = document.getElementById("explanation-body-text");
-        const btnNextStep = document.getElementById("btn-next-step");
+        card.innerHTML = `
+          <div class="font-bold text-slate-900 text-sm mb-1">${item.isCorrect ? '✅' : '❌'} ${escapeHTML(item.question)}</div>
+          <div class="text-xs text-slate-700"><strong>Your Answer:</strong> ${escapeHTML(item.userAnswer)}</div>
+          ${!item.isCorrect ? `<div class="text-xs text-green-800 mt-1"><strong>Correct Answer:</strong> ${escapeHTML(item.correctAnswer)}</div>` : ''}
+        `;
+        reviewList.appendChild(card);
+      });
+    }
 
-        // --- DYNAMIC SHUFFLE HELPER (Fisher-Yates) ---
-        function shuffleQuestionChoices(question) {
-            const correctAnswerText = question.choices[question.correctIdx];
-            for (let i = question.choices.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [question.choices[i], question.choices[j]] = [question.choices[j], question.choices[i]];
-            }
-            question.correctIdx = question.choices.indexOf(correctAnswerText);
-        }
+    function showHomeScreen() {
+      clearInterval(timerInterval);
+      document.getElementById('homeScreen').style.display = 'block';
+      document.getElementById('quizHeader').style.display = 'none';
+      document.getElementById('progressBarBg').style.display = 'none';
+      document.getElementById('questionContainer').style.display = 'none';
+      document.getElementById('multiSubmitContainer').style.display = 'none';
+      document.getElementById('controlsContainer').style.display = 'none';
+      document.getElementById('resultScreen').style.display = 'none';
+    }
 
-        // --- FLOATING CANDY SPIRALS ANIMATION ---
-        const spiralCanvas = document.getElementById("spiralCanvas");
-        const spiralCtx = spiralCanvas.getContext("2d");
-        let spiralItems = [];
+    function startQuiz() {
+      currentQIndex = 0;
+      score = 0;
+      userHistory = [];
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('quizHeader').style.display = 'flex';
+      document.getElementById('progressBarBg').style.display = 'block';
+      document.getElementById('questionContainer').style.display = 'block';
+      document.getElementById('controlsContainer').style.display = 'flex';
+      document.getElementById('resultScreen').style.display = 'none';
+      loadQuestion();
+    }
 
-        function resizeSpiralCanvas() {
-            spiralCanvas.width = window.innerWidth;
-            spiralCanvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeSpiralCanvas);
-        resizeSpiralCanvas();
+    function escapeHTML(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
 
-        const candyColors = ["#38BDF8", "#818CF8", "#F472B6", "#FBBF24", "#34D399"];
-
-        for (let i = 0; i < 24; i++) {
-            spiralItems.push({
-                x: Math.random() * spiralCanvas.width,
-                y: Math.random() * spiralCanvas.height,
-                radius: Math.random() * 12 + 10,
-                speedY: Math.random() * 0.6 + 0.3,
-                rot: Math.random() * Math.PI * 2,
-                rotSpeed: (Math.random() * 0.04) - 0.02,
-                color: candyColors[i % candyColors.length]
-            });
-        }
-
-        function drawFloatingSpirals() {
-            spiralCtx.clearRect(0, 0, spiralCanvas.width, spiralCanvas.height);
-
-            spiralItems.forEach(sp => {
-                sp.y -= sp.speedY;
-                sp.rot += sp.rotSpeed;
-
-                if (sp.y < -30) {
-                    sp.y = spiralCanvas.height + 30;
-                    sp.x = Math.random() * spiralCanvas.width;
-                }
-
-                spiralCtx.save();
-                spiralCtx.translate(sp.x, sp.y);
-                spiralCtx.rotate(sp.rot);
-                spiralCtx.strokeStyle = sp.color;
-                spiralCtx.lineWidth = 2.5;
-                spiralCtx.beginPath();
-
-                // Draw sweet candy spiral loop
-                for (let a = 0; a < Math.PI * 3.5; a += 0.2) {
-                    let r = (a / (Math.PI * 3.5)) * sp.radius;
-                    let px = r * Math.cos(a);
-                    let py = r * Math.sin(a);
-                    if (a === 0) spiralCtx.moveTo(px, py);
-                    else spiralCtx.lineTo(px, py);
-                }
-                spiralCtx.stroke();
-                spiralCtx.restore();
-            });
-
-            requestAnimationFrame(drawFloatingSpirals);
-        }
-        drawFloatingSpirals();
-
-        // --- VIEW SWITCHER ---
-        function switchGameView(targetPanel) {
-            viewHome.classList.remove("active");
-            viewArena.classList.remove("active");
-            viewReport.classList.remove("active");
-            targetPanel.classList.add("active");
-        }
-
-        // --- QUIZ LIFECYCLE ---
-        function initializeQuizArena() {
-            activeIndex = 0;
-            runningScore = 0;
-            l1Points = 0; 
-            l2Points = 0; 
-            l3Points = 0;
-            userResponsesLog = [];
-            hudScoreTracker.innerText = "⭐ Score: 0";
-            
-            // Randomize all question options
-            fullQuizChallengesRepo.forEach(shuffleQuestionChoices);
-
-            switchGameView(viewArena);
-            displayActiveChallengeCard();
-        }
-
-        function displayActiveChallengeCard() {
-            phaseLocked = false;
-            arenaExplanationDrawer.style.display = "none";
-            btnNextStep.style.display = "none";
-            
-            arenaChoicesStack.innerHTML = "";
-            arenaSyntaxTerminal.style.display = "none";
-
-            const currentObj = fullQuizChallengesRepo[activeIndex];
-            
-            hudIndexTracker.innerText = `Question ${activeIndex + 1}/30`;
-            arenaQuestionText.innerText = currentObj.prompt;
-
-            if (activeIndex < 10) {
-                arenaLevelHeader.innerText = "Level 1: Correct Syntax Snippets 🧩";
-            } else if (activeIndex < 20) {
-                arenaLevelHeader.innerText = "Level 2: Numerical Output Prediction 🔢";
-            } else {
-                arenaLevelHeader.innerText = "Level 3: Turtle & Pygame Zero (Text & Shapes) 🎮";
-            }
-
-            if (currentObj.code) {
-                arenaSyntaxTerminal.innerText = currentObj.code;
-                arenaSyntaxTerminal.style.display = "block";
-            }
-
-            buildSelectionGrid(currentObj);
-            triggerCountdownClock();
-        }
-
-        function triggerCountdownClock() {
-            clearInterval(clockIntervalRef);
-            secondsRemaining = 50;
-            arenaTimerFill.style.width = "100%";
-            arenaTimerText.innerText = "50s";
-
-            clockIntervalRef = setInterval(() => {
-                secondsRemaining -= 0.1;
-                let pct = (secondsRemaining / 50) * 100;
-                arenaTimerFill.style.width = `${Math.max(0, pct)}%`;
-                arenaTimerText.innerText = `${Math.ceil(secondsRemaining)}s`;
-
-                if (secondsRemaining <= 0) {
-                    clearInterval(clockIntervalRef);
-                    processRoundTimeout();
-                }
-            }, 100);
-        }
-
-        function buildSelectionGrid(dataObj) {
-            dataObj.choices.forEach((textStr, iKey) => {
-                const btn = document.createElement("button");
-                btn.className = "choice-item-btn";
-                btn.innerText = textStr;
-                btn.onclick = () => parseSelectionChoiceInput(iKey, btn);
-                arenaChoicesStack.appendChild(btn);
-            });
-        }
-
-        function parseSelectionChoiceInput(userClickedIdx, elementNodeRef) {
-            if (phaseLocked) return;
-            phaseLocked = true;
-            clearInterval(clockIntervalRef);
-
-            const questObj = fullQuizChallengesRepo[activeIndex];
-            const optionsArray = arenaChoicesStack.children;
-            const isCorrect = (userClickedIdx === questObj.correctIdx);
-
-            userResponsesLog.push({
-                index: activeIndex + 1,
-                prompt: questObj.prompt,
-                code: questObj.code || null,
-                userChoiceText: questObj.choices[userClickedIdx],
-                correctChoiceText: questObj.choices[questObj.correctIdx],
-                isCorrect: isCorrect,
-                explanation: questObj.explanation
-            });
-
-            if (isCorrect) {
-                elementNodeRef.classList.add("flash-green");
-                runningScore++;
-                tallyCategoryPerformanceMetrics();
-                hudScoreTracker.innerText = `⭐ Score: ${runningScore}`;
-            } else {
-                elementNodeRef.classList.add("flash-red");
-                optionsArray[questObj.correctIdx].classList.add("flash-green");
-            }
-
-            displayExplanationDrawer(questObj.explanation);
-        }
-
-        function tallyCategoryPerformanceMetrics() {
-            if (activeIndex < 10) {
-                l1Points++;
-            } else if (activeIndex < 20) {
-                l2Points++;
-            } else {
-                l3Points++;
-            }
-        }
-
-        function processRoundTimeout() {
-            phaseLocked = true;
-            const currentObj = fullQuizChallengesRepo[activeIndex];
-            const optionsArray = arenaChoicesStack.children;
-
-            userResponsesLog.push({
-                index: activeIndex + 1,
-                prompt: currentObj.prompt,
-                code: currentObj.code || null,
-                userChoiceText: "Time ran out (No response)",
-                correctChoiceText: currentObj.choices[currentObj.correctIdx],
-                isCorrect: false,
-                explanation: currentObj.explanation
-            });
-
-            optionsArray[currentObj.correctIdx].classList.add("flash-green");
-            displayExplanationDrawer(currentObj.explanation);
-        }
-
-        function displayExplanationDrawer(summaryText) {
-            explanationBodyText.innerText = summaryText;
-            arenaExplanationDrawer.style.display = "block";
-            btnNextStep.style.display = "inline-block";
-        }
-
-        function advanceToNextQuestCard() {
-            activeIndex++;
-            if (activeIndex < fullQuizChallengesRepo.length) {
-                displayActiveChallengeCard();
-            } else {
-                compileFinalReportCardSummary();
-            }
-        }
-
-        function compileFinalReportCardSummary() {
-            switchGameView(viewReport);
-            document.getElementById("rep-l1-score").innerText = `${l1Points} / 10`;
-            document.getElementById("rep-l2-score").innerText = `${l2Points} / 10`;
-            document.getElementById("rep-l3-score").innerText = `${l3Points} / 10`;
-            document.getElementById("rep-grand-total").innerText = `${runningScore} / 30`;
-
-            const percentageVal = Math.round((runningScore / 30) * 100);
-            document.getElementById("rep-percentage").innerText = `${percentageVal}%`;
-
-            const noteElement = document.getElementById("handwritten-note-body");
-            if (runningScore >= 25) {
-                noteElement.innerText = "You did an absolutely brilliant job on this Python revision! Your grasp on loop logic, list calculations, Turtle turns, and Pygame Zero text & shape drawing is fantastic. Keep coding like a superstar!";
-            } else if (runningScore >= 16) {
-                noteElement.innerText = "Great effort on your revision! You have a really good foundation in Python loops, calculations, and Pygame Zero drawing. Review the few tricky questions below, and you'll be 100% ready for building games!";
-            } else {
-                noteElement.innerText = "Good try revising today! Python concepts like remainder modulo, Turtle angles, and Pygame Zero text/shape functions take practice. Check the review questions below, try again, and you will do even better!";
-            }
-
-            renderDetailedReviewLog("all");
-        }
-
-        // --- DETAILED LOG RENDERING ---
-        function renderDetailedReviewLog(filter) {
-            const container = document.getElementById("review-items-container");
-            container.innerHTML = "";
-
-            const filteredLogs = userResponsesLog.filter(item => {
-                if (filter === "correct") return item.isCorrect;
-                if (filter === "wrong") return !item.isCorrect;
-                return true;
-            });
-
-            if (filteredLogs.length === 0) {
-                container.innerHTML = `<div style="text-align: center; color: #64748B; padding: 16px; font-weight: 600;">No questions in this section!</div>`;
-                return;
-            }
-
-            filteredLogs.forEach(log => {
-                const itemDiv = document.createElement("div");
-                itemDiv.className = `review-item ${log.isCorrect ? 'correct' : 'wrong'}`;
-
-                let html = `
-                    <div style="font-weight: 700; margin-bottom: 4px;">
-                        <span>Q${log.index}: ${log.prompt}</span>
-                        <span style="float: right;">${log.isCorrect ? '✅ Correct' : '❌ Needs Review'}</span>
-                    </div>
-                `;
-
-                if (log.code) {
-                    html += `<pre style="background: #F1F5F9; padding: 6px 10px; border-radius: 6px; font-size: 11px; margin: 4px 0;">${log.code}</pre>`;
-                }
-
-                html += `
-                    <div style="font-size: 12px; margin-top: 4px;">
-                        <div><strong>Your choice:</strong> <span style="color: ${log.isCorrect ? '#166534' : '#991B1B'};">${log.userChoiceText}</span></div>
-                        ${!log.isCorrect ? `<div><strong>Correct answer:</strong> <span style="color: #166534;">${log.correctChoiceText}</span></div>` : ''}
-                        <div style="color: #475569; margin-top: 4px;"><em>💡 ${log.explanation}</em></div>
-                    </div>
-                `;
-
-                itemDiv.innerHTML = html;
-                container.appendChild(itemDiv);
-            });
-        }
-
-        function filterReviewLogs(type, btnElement) {
-            const allTabs = document.querySelectorAll(".tab-btn");
-            allTabs.forEach(b => b.classList.remove("active"));
-            btnElement.classList.add("active");
-            renderDetailedReviewLog(type);
-        }
-
-        function returnToCoverSplash() {
-            switchGameView(viewHome);
-        }
-
-        // Event listeners
-        document.getElementById("btn-start-quiz").addEventListener("click", initializeQuizArena);
-        document.getElementById("btn-next-step").addEventListener("click", advanceToNextQuestCard);
-        document.getElementById("btn-restart-quiz").addEventListener("click", returnToCoverSplash);
-    </script>
+    // Initialize home view on load
+    showHomeScreen();
+  </script>
 </body>
 </html>
